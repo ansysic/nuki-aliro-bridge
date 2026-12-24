@@ -1,0 +1,50 @@
+# Seeed XIAO ESP32-S3: 8 MB flash, console directly over USB-C
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+# Full speed, shortens the verification at the door
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_OFFSET=0xC000
+
+# Bluetooth for the Matter setup and afterwards for the connection to the Nuki
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_ROLE_CENTRAL=y
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=y
+CONFIG_USE_BLE_ONLY_FOR_COMMISSIONING=n
+CONFIG_BT_NIMBLE_ENABLE_CONN_REATTEMPT=n
+
+# Matter runs entirely over IPv6
+CONFIG_ESP_WIFI_SOFTAP_SUPPORT=n
+CONFIG_LWIP_IPV6_AUTOCONFIG=y
+CONFIG_LWIP_IPV6_NUM_ADDRESSES=6
+CONFIG_LWIP_HOOK_IP6_ROUTE_DEFAULT=y
+CONFIG_LWIP_HOOK_ND6_GET_GW_DEFAULT=y
+# With several access points of the same name, use the strongest instead of the first to answer
+CONFIG_WIFI_SCAN_ALL_CHANNEL_MODE=y
+
+# Endpoint 0 (device) and endpoint 1 (lock)
+CONFIG_ESP_MATTER_MAX_DYNAMIC_ENDPOINT_COUNT=2
+# Setup code and device name are per device, see main/setup_code.cpp and main/device_info.cpp
+CONFIG_CUSTOM_COMMISSIONABLE_DATA_PROVIDER=y
+CONFIG_CUSTOM_DEVICE_INSTANCE_INFO_PROVIDER=y
+# The lock reports back to Apple Home faster after a restart
+CONFIG_ENABLE_PERSIST_SUBSCRIPTIONS=y
+CONFIG_ENABLE_OTA_REQUESTOR=n
+# Updates come from components/updater, a version that does not work is rolled back
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+# Restart if the firmware is caught in a loop for 30 seconds
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=30
+CONFIG_ESP_TASK_WDT_PANIC=y
+# Smaller buffers for the encrypted download, leaves enough memory for a tap meanwhile
+CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
+CONFIG_ENABLE_CHIP_SHELL=n
+CONFIG_MBEDTLS_HKDF_C=y
+
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+CONFIG_CHIP_TASK_STACK_SIZE=10240

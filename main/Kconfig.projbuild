@@ -1,0 +1,79 @@
+menu "Nuki Aliro Bridge"
+
+    config BRIDGE_NFC_TX_GPIO
+        int "GPIO to the NFC module (ESP32 TX)"
+        default 8
+        help
+            XIAO ESP32-S3: GPIO8 is the pin labelled D9.
+
+    config BRIDGE_NFC_RX_GPIO
+        int "GPIO from the NFC module (ESP32 RX)"
+        default 7
+        help
+            XIAO ESP32-S3: GPIO7 is the pin labelled D8.
+
+    config BRIDGE_LED_GPIO
+        int "GPIO of the status LED (on at low level)"
+        default 21
+
+    config BRIDGE_PULL_LATCH
+        bool "Pull the latch when opening"
+        default y
+        help
+            Needed if the door has a knob or fixed handle outside: the door can be
+            pushed open. Disable it to only unlock, for doors with a normal handle.
+
+    config BRIDGE_NUKI_MIN_RSSI
+        int "Weakest Nuki signal (dBm)"
+        range -100 -30
+        default -85
+        help
+            A lock with a weaker signal is neither paired nor opened. This keeps a
+            test at your desk from opening the front door.
+
+    config BRIDGE_VENDOR_NAME
+        string "Manufacturer shown in Apple Home"
+        default "DIY"
+
+    config BRIDGE_PRODUCT_NAME
+        string "Model shown in Apple Home"
+        default "Nuki Aliro Bridge"
+
+    config BRIDGE_AUTO_UPDATE
+        bool "Install updates automatically"
+        default n
+        help
+            Looks for a signed release once a day. Whoever holds the signing key can
+            change what this device does, including opening your door. Only turn it on
+            if you trust the publisher or publish the releases yourself.
+
+    config BRIDGE_UPDATE_URL
+        string "Address of the update file"
+        default "https://github.com/ansysic/nuki-aliro-bridge/releases/latest/download/nuki-aliro-bridge.ota"
+
+    config BRIDGE_UPDATE_KEY
+        string "Public key for updates (64 hex digits)"
+        default "2afb3a65e0bac24decde0dedfb9a580940ed4a11be10520415b682de1f35a81a"
+
+    config BRIDGE_UPDATE_INTERVAL_MINUTES
+        int "Minutes between two checks for updates"
+        range 1 43200
+        default 1440
+
+    config BRIDGE_RELEASE
+        bool "Release build"
+        default n
+        help
+            Keeps the settings stored in the device instead of replacing them with the
+            ones above. Set by tools/release.py, leave it off for your own builds.
+
+    config ENABLE_TIME_SYNC
+        bool
+        select ENABLE_SNTP_TIME_SYNC
+
+    config ENABLE_ALIRO_OVER_NFC
+        bool
+        default y
+        select ENABLE_TIME_SYNC
+
+endmenu

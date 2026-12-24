@@ -1,0 +1,14 @@
+build*/
+dist/
+managed_components/
+sdkconfig
+sdkconfig.old
+sdkconfig.local
+*.log
+__pycache__/
+.env*
+.DS_Store
+# Keys and secrets never belong in this repo
+*.pem
+*.key
+secrets*
