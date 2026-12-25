@@ -15,7 +15,7 @@
 #include "remote_log_format.h"
 
 #define PORT          "514"
-#define STACK_SIZE    3072
+#define STACK_SIZE    4096 // 3072 left only 644 bytes on the device
 #define MAX_WAITING   8    // more are dropped, for example during a long Wi-Fi outage
 #define TEXT_SIZE     256
 #define QUIET_MS      5000 // leaves the radio to the Nuki while the door opens

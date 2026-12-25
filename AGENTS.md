@@ -50,6 +50,13 @@ The bridge sends a few messages (`REPORT_E/W/I` in `components/remote_log`) over
 - The text is not encrypted and tells when the door was opened. Never use `REPORT_*` for keys, setup data or APDU contents.
 - The call never waits, so that it cannot delay an opening.
 
+## Wi-Fi roaming
+
+After a hard restart (power cut, crash, USB reset) an access point can throw the bridge out while it is cleaning up the old connection. The bridge then takes the next one, even if it is much weaker. ESP-IDF's roaming app corrects that: below -70 dBm it scans every 4 minutes and moves to an access point that is at least 15 dB stronger. Settings are in `sdkconfig.defaults`.
+
+- Moving interrupts Wi-Fi for about 4 seconds. Apple Home can lose its subscription and then shows an old state until it subscribes again, about 10 minutes at most.
+- The scan interval must stay below 256 seconds, ESP-IDF 6.1.1 stores it in one byte.
+
 ## Updates and releases
 
 With *Install updates automatically* turned on, the bridge checks once a day for `nuki-aliro-bridge.ota` in the latest GitHub release. It installs it if the signature is valid and the version is higher, and restarts once no phone has been at the reader for a minute. If the new version does not reach both the network and the NFC module within three minutes, or restarts or hangs before that, the old one comes back and the broken version is not tried again.

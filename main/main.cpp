@@ -167,11 +167,25 @@ static void reset_without_home()
     }
 }
 
+static void report_access_point()
+{
+    wifi_ap_record_t ap;
+    if (esp_wifi_sta_get_ap_info(&ap) == ESP_OK) {
+        REPORT_I(TAG, "Wi-Fi connected, access point %02x:%02x:%02x:%02x:%02x:%02x, channel %u, %d dBm", ap.bssid[0],
+                 ap.bssid[1], ap.bssid[2], ap.bssid[3], ap.bssid[4], ap.bssid[5], ap.primary, ap.rssi);
+    }
+}
+
 static void on_event(const DeviceLayer::ChipDeviceEvent *event, intptr_t)
 {
     using namespace DeviceLayer::DeviceEventType;
     TimeSync::OnNetworkEvent(event);
     switch (event->Type) {
+    case kWiFiConnectivityChange:
+        if (event->WiFiConnectivityChange.Result == DeviceLayer::kConnectivity_Established) {
+            report_access_point();
+        }
+        break;
     case kFactoryReset: DoorLockStorage::Instance().Unavailable("factory-reset"); break;
     case kCommissioningWindowOpened:
         // A window opened from an existing home uses its own temporary code

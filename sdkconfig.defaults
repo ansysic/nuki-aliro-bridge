@@ -27,6 +27,15 @@ CONFIG_LWIP_HOOK_IP6_ROUTE_DEFAULT=y
 CONFIG_LWIP_HOOK_ND6_GET_GW_DEFAULT=y
 # With several access points of the same name, use the strongest instead of the first to answer
 CONFIG_WIFI_SCAN_ALL_CHANNEL_MODE=y
+# After a hard restart the best access point can still refuse the device, which then ends up at a
+# weaker one. Look for a better one, but only with a weak signal and rarely: a scan disturbs Bluetooth.
+CONFIG_ESP_WIFI_ENABLE_ROAMING_APP=y
+CONFIG_ESP_WIFI_ROAMING_LOW_RSSI_ROAMING=n
+CONFIG_ESP_WIFI_ROAMING_PERIODIC_SCAN_MONITOR=y
+CONFIG_ESP_WIFI_ROAMING_PERIODIC_SCAN_THRESHOLD=-70
+# Seconds. More than 255 does not fit in ESP-IDF 6.1.1, although menuconfig allows it
+CONFIG_ESP_WIFI_ROAMING_SCAN_MONITOR_INTERVAL=240
+CONFIG_ESP_WIFI_ROAMING_SCAN_ROAM_RSSI_DIFF=15
 
 # Endpoint 0 (device) and endpoint 1 (lock)
 CONFIG_ESP_MATTER_MAX_DYNAMIC_ENDPOINT_COUNT=2
