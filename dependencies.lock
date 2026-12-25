@@ -146,13 +146,13 @@ dependencies:
   idf:
     source:
       type: idf
-    version: 5.5.4
+    version: 6.1.1
 direct_dependencies:
 - espressif/esp_aliro_lib
 - espressif/esp_matter
 - espressif/libsodium
 - espressif/qrcode
 - idf
-manifest_hash: b6c2f66215b1a382e45ef11b77aebe611f816d775a61e975638492a4fa4e0886
+manifest_hash: 163015ef964663d84e302a753acc9753091fdb1f35002ed3fac811fd16bc31fd
 target: esp32s3
-version: 2.0.0
+version: 3.0.0

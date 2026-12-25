@@ -6,7 +6,7 @@ This firmware opens a real front door.
 
 1. Ask which board, NFC module and Nuki model they have and whether the door has a handle or a knob outside. Knob: keep *Pull the latch*. Handle: turn it off (`idf.py menuconfig` → *Nuki Aliro Bridge*; pins and minimum BLE RSSI are also there).
 2. Check the wiring with them **before** power is applied: GND→black→GND, VCC→red→3V3 (not 5V), RX→white→D9 (GPIO8), TX→yellow→D8 (GPIO7). Remind them to attach the 2.4 GHz antenna away from the NFC antenna and avoid metal directly in front of or behind the NFC antenna.
-3. Build with ESP-IDF 5.5, flash, then watch the console for `NFC module ready`.
+3. Build with ESP-IDF 6.1 (tested with 6.1.1), flash, then watch the console for `NFC module ready`.
 4. Let them scan the Matter QR/setup code from the console in Apple Home (unverified accessory warning is expected). Do not send the code or the QR content to any online service.
 5. Pair the Nuki (hold the Nuki button 5–10 s once the XIAO LED flashes ~1/s; make sure button pairing is enabled in the Nuki app), then test with the door open and a physical key in hand.
 

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-set(PROJECT_VER "0.2.0")
+set(PROJECT_VER "0.3.0")
 if(NOT DEFINED SDKCONFIG_DEFAULTS) # tools/release.py uses its own
     set(SDKCONFIG_DEFAULTS "${CMAKE_CURRENT_LIST_DIR}/sdkconfig.defaults")
     # Personal settings, ignored by git

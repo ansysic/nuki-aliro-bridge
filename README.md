@@ -38,7 +38,7 @@ Also required: a **Nuki Smart Lock** (tested with Nuki 2.0) and an **Apple Home 
 | RX | White | `D9` (GPIO8) |
 | TX | Yellow | `D8` (GPIO7) |
 
-1. Install [ESP-IDF 5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.4/esp32s3/get-started/index.html), connect the XIAO via USB-C, attach its antenna, and run `idf.py build flash monitor`.
+1. Install [ESP-IDF 6.1](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/get-started/index.html), connect the XIAO via USB-C, attach its antenna, and run `idf.py build flash monitor`.
 2. Scan the Matter QR code printed in the console with **Apple Home** and accept the home key.
 3. Put your **Nuki** into pairing mode (hold button 5–10 s) while the XIAO is nearby (LED flashes once per second).
 4. With the door open and a physical key in hand, tap your iPhone to the NFC antenna. *(By default this unlocks and pulls the latch — configurable via `idf.py menuconfig`.)*
