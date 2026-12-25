@@ -39,6 +39,15 @@ menu "Nuki Aliro Bridge"
         string "Model shown in Apple Home"
         default "Nuki Aliro Bridge"
 
+    config BRIDGE_SYSLOG_HOST
+        string "Syslog server (name or IPv4 address, empty: off)"
+        default "syslog.internal"
+        help
+            Receives a few important messages over UDP port 514: starts, openings,
+            failures and once a day the free memory. They are not encrypted and tell
+            when the door was opened. Nothing is sent as long as the name does not
+            exist in your network. At most 63 characters.
+
     config BRIDGE_AUTO_UPDATE
         bool "Install updates automatically"
         default n

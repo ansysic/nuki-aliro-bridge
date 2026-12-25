@@ -9,6 +9,7 @@
 #include <freertos/task.h>
 #include <host/ble_hs.h>
 #include <nvs.h>
+#include <remote_log.h>
 #include <sodium.h>
 #include <stdarg.h>
 #include <stdatomic.h>
@@ -126,7 +127,7 @@ static void note_as(const char *key, const char *format, va_list args)
 {
     char text[NOTE_SIZE];
     vsnprintf(text, sizeof(text), format, args);
-    ESP_LOGI(TAG, "%s", text);
+    REPORT_I(TAG, "%s", text);
 
     nvs_handle_t h;
     if (nvs_open("nuki", NVS_READWRITE, &h) == ESP_OK) {

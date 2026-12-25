@@ -13,6 +13,8 @@ $build -Ipn532/include pn532/pn532_frame.c pn532/test_host/test_frame.c
 "$out/test"
 $build -Ipn532/include pn532/pn532_chain.c pn532/test_host/test_chain.c
 "$out/test"
+$build -Iremote_log/include remote_log/remote_log_format.c remote_log/test_host/test_format.c
+"$out/test"
 sodium=${SODIUM_FLAGS:-$(pkg-config --cflags --libs libsodium)}
 # shellcheck disable=SC2086
 $build -Inuki/include nuki/nuki_proto.c nuki/test_host/test_proto.c $sodium

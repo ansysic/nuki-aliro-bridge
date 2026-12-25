@@ -42,11 +42,19 @@ Always flash with `idf.py flash`, not just the app. After an update the device m
 
 Only one program may use the serial port. Resetting or flashing while a monitor is attached can leave the ESP32-S3 in download mode, another reset fixes that.
 
+## Syslog
+
+The bridge sends a few messages (`REPORT_E/W/I` in `components/remote_log`) over UDP port 514 to *Syslog server*, by default the name `syslog.internal`. Point that name to the server in the DNS of the router. If the name does not exist, nothing is sent. This way the address can change without flashing. The server lists the bridge as `nuki-aliro-bridge`.
+
+- UDP over Wi-Fi: messages can get lost. Up to 8 wait during an outage and arrive later with their original time.
+- The text is not encrypted and tells when the door was opened. Never use `REPORT_*` for keys, setup data or APDU contents.
+- The call never waits, so that it cannot delay an opening.
+
 ## Updates and releases
 
 With *Install updates automatically* turned on, the bridge checks once a day for `nuki-aliro-bridge.ota` in the latest GitHub release. It installs it if the signature is valid and the version is higher, and restarts once no phone has been at the reader for a minute. If the new version does not reach both the network and the NFC module within three minutes, or restarts or hangs before that, the old one comes back and the broken version is not tried again.
 
-Your own build writes the settings from menuconfig into the device. A release build keeps the stored ones, so an update changes neither the pins nor whether the latch is pulled.
+Your own build writes the settings from menuconfig into the device. A release build keeps the stored ones, so an update changes neither the pins nor whether the latch is pulled. A setting that is new in the release gets its default from `main/Kconfig.projbuild`, `sdkconfig.local` has no effect there.
 
 To publish a release: raise `PROJECT_VER` in `CMakeLists.txt`, run `tools/release.py build`, install the result on one device first, then run the command it prints.
 

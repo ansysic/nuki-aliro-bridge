@@ -24,6 +24,7 @@
 #include <esp_matter.h>
 #include <esp_system.h>
 #include <aliro_nfc.h>
+#include <remote_log.h>
 #include <platform/CHIPDeviceLayer.h>
 
 using namespace chip;
@@ -110,11 +111,11 @@ esp_aliro_reader_status_t AuthorizeAndUnlock(esp_aliro_session_handle_t session,
 {
     DoorLockStorage &store = DoorLockStorage::Instance();
     if (!BoltLockManager::Instance().IsLocked()) {
-        ESP_LOGW(TAG, "Unlock not attempted: lock is not fully locked");
+        REPORT_W(TAG, "Unlock not attempted: lock is not fully locked");
         return ESP_ALIRO_READER_STATUS_UNKNOWN;
     }
     if (!store.Ready() || store.Generation() != proof.generation) {
-        ESP_LOGW(TAG, "Unlock not attempted: stale authentication result");
+        REPORT_W(TAG, "Unlock not attempted: stale authentication result");
         return ESP_ALIRO_READER_STATUS_UNKNOWN;
     }
     // Identity was resolved under this generation; only this operation may mutate
@@ -122,7 +123,7 @@ esp_aliro_reader_status_t AuthorizeAndUnlock(esp_aliro_session_handle_t session,
     match = proof.credential;
     if (proof.issuerPath) {
         if (!AliroDocument::CurrentTimeValid(proof)) {
-            ESP_LOGW(TAG, "Unlock not attempted: document time no longer valid");
+            REPORT_W(TAG, "Unlock not attempted: document time no longer valid");
             return ESP_ALIRO_READER_STATUS_UNKNOWN;
         }
         if (proof.hasIteration && !store.LearnIteration(match.credentialIndex, proof.iteration)) {
@@ -130,7 +131,7 @@ esp_aliro_reader_status_t AuthorizeAndUnlock(esp_aliro_session_handle_t session,
             return ESP_ALIRO_READER_STATUS_HARDWARE_ISSUE;
         }
         if (!proof.capabilityAllowed) {
-            ESP_LOGW(TAG, "Denied: unsupported/denied Matter AccessData");
+            REPORT_W(TAG, "Denied: unsupported/denied Matter AccessData");
             return ESP_ALIRO_READER_STATUS_INVALID_ACCESS_RIGHTS;
         }
     }
@@ -157,7 +158,7 @@ esp_aliro_reader_status_t AuthorizeAndUnlock(esp_aliro_session_handle_t session,
     attribution.user = match.userIndex;
     attribution.credential = CredentialStruct{match.type, match.credentialIndex};
     bool ok = BoltLockManager::Instance().Unlock(OperationSourceEnum::kAliro, attribution);
-    ESP_LOGI(TAG, "Actuator %s: path=%s user=%u credential=%u:%u", ok ? "accepted" : "rejected",
+    REPORT_I(TAG, "Actuator %s: path=%s user=%u credential=%u:%u", ok ? "accepted" : "rejected",
              proof.issuerPath ? "issuer" : "endpoint", match.userIndex, static_cast<unsigned>(match.type),
              match.credentialIndex);
     if (!ok) {
@@ -227,7 +228,7 @@ void AliroDoorLockDelegate::ReaderTask(void *context)
                 status = AuthorizeAndUnlock(session, proof, match, error);
                 platform.UnlockChipStack();
             } else {
-                ESP_LOGW(TAG, "Unlock not attempted: CHIP stack busy");
+                REPORT_W(TAG, "Unlock not attempted: CHIP stack busy");
             }
         } else {
             ESP_LOGW(TAG, "Authentication/document processing failed: %d", err);
@@ -257,6 +258,8 @@ void AliroDoorLockDelegate::ReaderTask(void *context)
             // Report failed attempts of the same tap to Apple Home only once
             if (!accepted && !retrying) {
                 DoorLockAuthorization::ReportUnlockFailure(match, OperationSourceEnum::kAliro, error);
+                REPORT_W(TAG, "Not opened: key not accepted, error %d, reader status 0x%04x", err,
+                         static_cast<unsigned>(status));
             }
             if (deleted == ESP_OK) {
                 delegate.mBusy = false;

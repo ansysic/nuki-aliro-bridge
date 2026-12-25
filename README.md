@@ -45,6 +45,10 @@ Also required: a **Nuki Smart Lock** (tested with Nuki 2.0) and an **Apple Home 
 
 See [AGENTS.md](AGENTS.md) for LED status codes, configuration options, and setup details.
 
+## Status messages
+
+Starts, openings and failures can go to a syslog server in your network: let the name `syslog.internal` point to it in your router. They are unencrypted and tell when the door was opened. Without that name, nothing is sent. The server can also be set in `idf.py menuconfig`, an empty value turns it off.
+
 ## Updates
 
 The bridge can install signed releases from this repo by itself and falls back to the old version if a new one does not work. **Off by default:** whoever publishes the updates can change what happens at your door. Turn it on in `idf.py menuconfig`, or publish your own (see [AGENTS.md](AGENTS.md)).

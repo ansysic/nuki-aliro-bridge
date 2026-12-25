@@ -75,13 +75,14 @@ esp_err_t Settings::Init()
     s_values.auto_update = Number(nvs, "auto_update", kAutoUpdate);
     Text(nvs, "vendor", CONFIG_BRIDGE_VENDOR_NAME, s_values.vendor);
     Text(nvs, "product", CONFIG_BRIDGE_PRODUCT_NAME, s_values.product);
+    Text(nvs, "syslog", CONFIG_BRIDGE_SYSLOG_HOST, s_values.syslog_host);
     if (s_err == ESP_OK) {
         s_err = nvs_commit(nvs);
     }
     nvs_close(nvs);
-    ESP_LOGI(TAG, "%s, %s %s, NFC on GPIO %u/%u, %s, updates %s", kKeepStored ? "Release build" : "Own build",
+    ESP_LOGI(TAG, "%s, %s %s, NFC on GPIO %u/%u, %s, updates %s, syslog to \"%s\"", kKeepStored ? "Release build" : "Own build",
              s_values.vendor, s_values.product, s_values.nfc_tx, s_values.nfc_rx, s_values.pull_latch ? "pulls the latch" : "only unlocks",
-             s_values.auto_update ? "on" : "off");
+             s_values.auto_update ? "on" : "off", s_values.syslog_host);
     return s_err;
 }
 

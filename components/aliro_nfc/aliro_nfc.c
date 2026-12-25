@@ -6,6 +6,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "pn532.h"
+#include "remote_log.h"
 #include <string.h>
 
 #define MODULE_RETRY_US   2000000 // module unreachable: next start attempt
@@ -69,7 +70,7 @@ static bool bus_ok(esp_err_t err)
         return true;
     }
     if (++s_bus_errors >= MAX_BUS_ERRORS) {
-        ESP_LOGW(TAG, "NFC module stopped answering (%s), restarting it", esp_err_to_name(err));
+        REPORT_W(TAG, "NFC module stopped answering (%s), restarting it", esp_err_to_name(err));
         s_bus_errors = 0;
         s_state = DOWN;
         s_next_us = 0;
@@ -89,13 +90,13 @@ static void start_module(void)
     }
     if (err != ESP_OK) {
         if (!s_down_logged) {
-            ESP_LOGE(TAG, "NFC module not reachable (%s), retrying", esp_err_to_name(err));
+            REPORT_E(TAG, "NFC module not reachable (%s), retrying", esp_err_to_name(err));
             s_down_logged = true;
         }
         s_next_us = esp_timer_get_time() + MODULE_RETRY_US;
         return;
     }
-    ESP_LOGI(TAG, "NFC module ready, firmware %u.%u", fw.version, fw.revision);
+    REPORT_I(TAG, "NFC module ready, firmware %u.%u", fw.version, fw.revision);
     s_down_logged = false;
     s_bus_errors = 0;
     s_state = READY;

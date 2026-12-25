@@ -11,6 +11,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <nvs.h>
+#include <remote_log.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -112,7 +113,7 @@ static bool install(esp_http_client_handle_t http, const uint8_t *signature, con
     }
     esp_err_t err = esp_ota_begin(partition, OTA_WITH_SEQUENTIAL_WRITES, &ota);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Cannot write the update: %s", esp_err_to_name(err));
+        REPORT_E(TAG, "Cannot write the update: %s", esp_err_to_name(err));
         free(chunk);
         return false;
     }
@@ -131,13 +132,13 @@ static bool install(esp_http_client_handle_t http, const uint8_t *signature, con
     }
     free(chunk);
     if (err != ESP_OK) {
-        ESP_LOGW(TAG, "Download failed: %s", esp_err_to_name(err));
+        REPORT_W(TAG, "Download failed: %s", esp_err_to_name(err));
         esp_ota_abort(ota);
         return false;
     }
     crypto_hash_sha256_final(&hash, digest);
     if (!update_verify(signature, digest, s_cfg.key_hex)) {
-        ESP_LOGE(TAG, "Signature is wrong, update rejected");
+        REPORT_E(TAG, "Signature is wrong, update rejected");
         esp_ota_abort(ota);
         return false;
     }
@@ -151,7 +152,7 @@ static bool install(esp_http_client_handle_t http, const uint8_t *signature, con
         err = esp_ota_set_boot_partition(partition);
     }
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Update rejected: %s", esp_err_to_name(err));
+        REPORT_E(TAG, "Update rejected: %s", esp_err_to_name(err));
         return false;
     }
     return true;
@@ -190,9 +191,9 @@ static bool check(void)
         if (!update_is_newer(version, current->version)) {
             ESP_LOGI(TAG, "Up to date (%s, latest is %s)", current->version, version);
         } else if (was_tried(version)) {
-            ESP_LOGW(TAG, "Version %s did not work here, waiting for the next one", version);
+            REPORT_W(TAG, "Version %s did not work here, waiting for the next one", version);
         } else {
-            ESP_LOGI(TAG, "Downloading version %s", version);
+            REPORT_I(TAG, "Downloading version %s", version);
             installed = install(http, signature, &head, image_size, partition);
         }
     }
@@ -254,9 +255,9 @@ static void confirm_task(void *arg)
     const esp_err_t err = esp_ota_mark_app_valid_cancel_rollback();
     if (err == ESP_OK) {
         esp_timer_stop(s_deadline);
-        ESP_LOGI(TAG, "New version works");
+        REPORT_I(TAG, "New version works");
     } else {
-        ESP_LOGE(TAG, "New version cannot be confirmed: %s", esp_err_to_name(err));
+        REPORT_E(TAG, "New version cannot be confirmed: %s", esp_err_to_name(err));
     }
     vTaskDelete(NULL);
 }

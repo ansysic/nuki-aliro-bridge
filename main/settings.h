@@ -13,6 +13,7 @@ struct Values {
     int8_t nuki_min_rssi;
     bool auto_update;
     char vendor[33], product[33];
+    char syslog_host[64]; // empty: off
 };
 
 /** Load the settings. Call once, before everything that uses Get(). */

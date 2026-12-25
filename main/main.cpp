@@ -6,6 +6,7 @@
 #include <esp_netif.h>
 #include <esp_system.h>
 #include <esp_timer.h>
+#include <esp_wifi.h>
 #include <nvs_flash.h>
 
 #include <atomic>
@@ -22,6 +23,7 @@
 #include "door_lock_capabilities.h"
 #include "door_lock_storage.h"
 #include "nuki_ble.h"
+#include "remote_log.h"
 #include "settings.h"
 #include "setup_code.h"
 #include "time_sync.h"
@@ -34,6 +36,7 @@ using namespace chip::app::Clusters::DoorLock;
 
 static const char *TAG = "bridge";
 static constexpr uint32_t RELOCK_SECONDS = 5;
+static constexpr int64_t STATUS_EVERY_US = 24 * 3600 * 1000000LL;
 static constexpr int64_t QUIET_US = 60 * 1000000LL; // no phone for this long: a restart disturbs nobody
 static gpio_num_t s_led; // on at low level
 static uint16_t s_lock_endpoint;
@@ -52,7 +55,7 @@ esp_err_t app_driver_set_lock_state(BoltLockManager::State state, BoltLockManage
     if (state == BoltLockManager::State::kUnlockingInitiated && source == OperationSourceEnum::kAliro) {
         const esp_err_t err = nuki_open();
         if (err != ESP_OK) {
-            ESP_LOGW(TAG, "Nuki does not open: %s", esp_err_to_name(err));
+            REPORT_W(TAG, "Nuki does not open: %s", esp_err_to_name(err));
         }
     }
     return gpio_set_level(s_led, !open);
@@ -99,7 +102,7 @@ static void start_nuki()
     };
     const esp_err_t err = nuki_start(&config);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Nuki does not start: %s", esp_err_to_name(err));
+        REPORT_E(TAG, "Nuki does not start: %s", esp_err_to_name(err));
     }
 }
 
@@ -143,7 +146,7 @@ static void start_updater()
     };
     const esp_err_t err = updater_start(&config);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Updater does not start: %s", esp_err_to_name(err));
+        REPORT_E(TAG, "Updater does not start: %s", esp_err_to_name(err));
     }
 }
 
@@ -216,6 +219,29 @@ static esp_err_t on_attribute(attribute::callback_type_t type, uint16_t endpoint
     return store.Ready() && !store.Invalidate("lock-policy") ? ESP_FAIL : ESP_OK;
 }
 
+static const char *reset_reason()
+{
+    switch (esp_reset_reason()) {
+    case ESP_RST_POWERON: return "power on";
+    case ESP_RST_SW: return "restart by the firmware";
+    case ESP_RST_PANIC: return "crash";
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT: return "watchdog, firmware was stuck";
+    case ESP_RST_BROWNOUT: return "supply voltage too low";
+    case ESP_RST_USB: return "USB";
+    default: return "other";
+    }
+}
+
+static void report_status(void *)
+{
+    int rssi = 0; // stays 0 without a connection
+    esp_wifi_sta_get_rssi(&rssi);
+    REPORT_I(TAG, "Memory: %u KB free, minimum %u KB, Wi-Fi %d dBm, up %u h", (unsigned)esp_get_free_heap_size() / 1024,
+             (unsigned)esp_get_minimum_free_heap_size() / 1024, rssi, (unsigned)(esp_timer_get_time() / 3600000000LL));
+}
+
 static void create_lock(node_t *node)
 {
     endpoint::door_lock::config_t lock_config;
@@ -276,11 +302,16 @@ extern "C" void app_main()
 
     create_lock(node);
     ESP_ERROR_CHECK(esp_matter::start(on_event));
+    const esp_err_t log_err = remote_log_start(Settings::Get().syslog_host);
+    if (log_err != ESP_OK) {
+        ESP_LOGW(TAG, "No syslog: %s", esp_err_to_name(log_err)); // the door works without it
+    }
+    REPORT_I(TAG, "Started, version %s, reason: %s", esp_app_get_description()->version, reset_reason());
     {
         esp_matter::lock::ScopedChipStackLock guard(portMAX_DELAY);
         const esp_err_t err = AliroDoorLockDelegate::Instance().Init();
         if (err != ESP_OK) {
-            ESP_LOGE(TAG, "Aliro does not start, NFC stays off: %s", esp_err_to_name(err));
+            REPORT_E(TAG, "Aliro does not start, NFC stays off: %s", esp_err_to_name(err));
         }
         // Keys without a home: the power failed right after the lock had been removed
         if (Server::GetInstance().GetFabricTable().FabricCount() > 0 ||
@@ -294,6 +325,10 @@ extern "C" void app_main()
     start_updater();
     ESP_LOGI(TAG, "Running, version %s", esp_app_get_description()->version);
     vTaskDelay(pdMS_TO_TICKS(15000));
-    ESP_LOGI(TAG, "Memory: %u KB free, minimum %u KB", (unsigned)esp_get_free_heap_size() / 1024,
-             (unsigned)esp_get_minimum_free_heap_size() / 1024);
+    report_status(nullptr);
+    const esp_timer_create_args_t status_timer = {.callback = report_status, .name = "status"};
+    esp_timer_handle_t timer;
+    if (esp_timer_create(&status_timer, &timer) == ESP_OK) {
+        esp_timer_start_periodic(timer, STATUS_EVERY_US);
+    }
 }
