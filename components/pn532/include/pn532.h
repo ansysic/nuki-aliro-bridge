@@ -55,6 +55,9 @@ esp_err_t pn532_apdu(const uint8_t *apdu, size_t len, uint8_t *resp, size_t resp
 // Switches the RF field. Polling turns it on by itself.
 esp_err_t pn532_field(bool on);
 
+// Puts the module to sleep until pn532_begin(). Any other traffic on the line wakes it, too.
+esp_err_t pn532_power_down(void);
+
 #ifdef __cplusplus
 }
 #endif

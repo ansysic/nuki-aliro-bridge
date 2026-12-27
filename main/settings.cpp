@@ -73,6 +73,7 @@ esp_err_t Settings::Init()
     s_values.pull_latch = Number(nvs, "latch", kPullLatch);
     s_values.nuki_min_rssi = Number(nvs, "min_rssi", CONFIG_BRIDGE_NUKI_MIN_RSSI);
     s_values.auto_update = Number(nvs, "auto_update", kAutoUpdate);
+    s_values.standby_hours = Number(nvs, "standby_h", CONFIG_BRIDGE_STANDBY_HOURS);
     Text(nvs, "vendor", CONFIG_BRIDGE_VENDOR_NAME, s_values.vendor);
     Text(nvs, "product", CONFIG_BRIDGE_PRODUCT_NAME, s_values.product);
     Text(nvs, "syslog", CONFIG_BRIDGE_SYSLOG_HOST, s_values.syslog_host);

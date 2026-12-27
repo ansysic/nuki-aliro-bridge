@@ -50,6 +50,15 @@ The bridge sends a few messages (`REPORT_E/W/I` in `components/remote_log`) over
 - The text is not encrypted and tells when the door was opened. Never use `REPORT_*` for keys, setup data or APDU contents.
 - The call never waits, so that it cannot delay an opening.
 
+## Battery and standby
+
+A cell at the BAT pads keeps the bridge running during a power failure. The XIAO cannot measure its voltage. With *Hours without power until standby* (default 0, off) the bridge goes by time: Wi-Fi gone and no USB host counts as a power failure. After that time the NFC module and the ESP32 go to sleep. Every 10 minutes the ESP32 wakes up and looks for both.
+
+- During standby no key opens the door. The reset button starts the bridge at once, but then standby stays off until Wi-Fi or a USB host has been there again.
+- A Wi-Fi failure of that length looks the same, even if the bridge still has power. Only a data cable to a running computer prevents standby then, a charger sends no signal.
+- If the access points have their own backup power, the time starts when that is empty.
+- It does not replace a protection circuit at the cell.
+
 ## Wi-Fi roaming
 
 After a hard restart (power cut, crash, USB reset) an access point can throw the bridge out while it is cleaning up the old connection. The bridge then takes the next one, even if it is much weaker. ESP-IDF's roaming app corrects that: below -70 dBm it scans every 4 minutes and moves to an access point that is at least 15 dB stronger. Settings are in `sdkconfig.defaults`.

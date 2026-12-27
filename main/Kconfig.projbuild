@@ -31,6 +31,17 @@ menu "Nuki Aliro Bridge"
             A lock with a weaker signal is neither paired nor opened. This keeps a
             test at your desk from opening the front door.
 
+    config BRIDGE_STANDBY_HOURS
+        int "Hours without power until standby (0: off)"
+        range 0 168
+        default 0
+        help
+            For a battery at the BAT pads: keeps it from being drained during a long
+            power failure. Wi-Fi gone and no computer at the USB port counts as a power
+            failure. After this time the bridge and the NFC module go to sleep and keys
+            no longer open the door until one of them is back, plus up to 10 minutes.
+            Does not replace a protection circuit.
+
     config BRIDGE_VENDOR_NAME
         string "Manufacturer shown in Apple Home"
         default "DIY"

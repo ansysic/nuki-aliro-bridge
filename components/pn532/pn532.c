@@ -13,6 +13,7 @@
 #define CMD_READ_REGISTER  0x06
 #define CMD_WRITE_REGISTER 0x08
 #define CMD_SAM_CONFIG     0x14
+#define CMD_POWER_DOWN     0x16
 #define CMD_RF_CONFIG      0x32
 #define CMD_DATA_EXCHANGE  0x40
 #define CMD_COMM_THRU      0x42
@@ -226,4 +227,16 @@ esp_err_t pn532_field(bool on)
 {
     const uint8_t item[] = {0x01, on ? 0x01 : 0x00};
     return rf_config(item, sizeof(item));
+}
+
+esp_err_t pn532_power_down(void)
+{
+    const uint8_t wake_on[] = {0x10}; // only the serial port wakes it
+    uint8_t r[4];
+    size_t n = 0;
+    const esp_err_t err = pn532_command(CMD_POWER_DOWN, wake_on, sizeof(wake_on), r, sizeof(r), &n, 200);
+    if (err != ESP_OK) {
+        return err;
+    }
+    return n >= 1 && (r[0] & 0x3F) == 0 ? ESP_OK : ESP_ERR_INVALID_RESPONSE;
 }

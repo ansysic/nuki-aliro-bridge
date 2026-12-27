@@ -26,6 +26,7 @@
 #include "remote_log.h"
 #include "settings.h"
 #include "setup_code.h"
+#include "standby.h"
 #include "time_sync.h"
 #include "updater.h"
 
@@ -132,6 +133,16 @@ static bool is_healthy()
 static bool is_idle()
 {
     return !s_open && esp_timer_get_time() - s_last_phone_us > QUIET_US;
+}
+
+static standby_config_t standby_config()
+{
+    return {
+        .hours = Settings::Get().standby_hours,
+        .nfc_tx_gpio = Settings::Get().nfc_tx,
+        .idle = is_idle,
+        .sleep_nfc = aliro_nfc_sleep,
+    };
 }
 
 static void start_updater()
@@ -244,6 +255,7 @@ static const char *reset_reason()
     case ESP_RST_WDT: return "watchdog, firmware was stuck";
     case ESP_RST_BROWNOUT: return "supply voltage too low";
     case ESP_RST_USB: return "USB";
+    case ESP_RST_DEEPSLEEP: return "end of standby";
     default: return "other";
     }
 }
@@ -291,6 +303,8 @@ extern "C" void app_main()
     // Do not erase automatically on an error: setup and keys are stored here.
     ESP_ERROR_CHECK(nvs_flash_init());
     ESP_ERROR_CHECK(Settings::Init());
+    const standby_config_t standby = standby_config();
+    standby_check(&standby); // does not return during standby
     ESP_ERROR_CHECK(SetupCode::Init());
     DeviceInfo::Init();
 
@@ -319,6 +333,10 @@ extern "C" void app_main()
     const esp_err_t log_err = remote_log_start(Settings::Get().syslog_host);
     if (log_err != ESP_OK) {
         ESP_LOGW(TAG, "No syslog: %s", esp_err_to_name(log_err)); // the door works without it
+    }
+    const esp_err_t standby_err = standby_start(&standby);
+    if (standby_err != ESP_OK) {
+        REPORT_W(TAG, "Standby does not start: %s", esp_err_to_name(standby_err)); // the door works without it
     }
     REPORT_I(TAG, "Started, version %s, reason: %s", esp_app_get_description()->version, reset_reason());
     {

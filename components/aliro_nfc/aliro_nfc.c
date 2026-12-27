@@ -24,6 +24,7 @@
 static const char *TAG = "aliro_nfc";
 
 static volatile enum { DOWN, READY, ACTIVE, WAIT_REMOVAL } s_state;
+static volatile enum { AWAKE, REQUESTED, ASLEEP, FAILED } s_sleep;
 static bool s_broken;       // conversation broke off
 static bool s_down_logged;
 static int s_bus_errors;
@@ -161,9 +162,34 @@ static esp_err_t search(const uint8_t group[ECP_READER_ID_LEN], pn532_tag_t *tag
 
 bool aliro_nfc_ready(void) { return s_state != DOWN; }
 
+bool aliro_nfc_sleep(void)
+{
+    s_sleep = REQUESTED;
+    for (int i = 0; i < 50 && s_sleep == REQUESTED; i++) {
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+    return s_sleep == ASLEEP;
+}
+
+static void go_to_sleep(void)
+{
+    esp_err_t err = ESP_FAIL;
+    for (int i = 0; i < 3 && err != ESP_OK; i++) {
+        pn532_field(false);
+        err = pn532_power_down();
+    }
+    s_sleep = err == ESP_OK ? ASLEEP : FAILED;
+}
+
 bool aliro_nfc_poll(void)
 {
     uint8_t group[ECP_READER_ID_LEN];
+    if (s_sleep != AWAKE) {
+        if (s_sleep == REQUESTED) {
+            go_to_sleep();
+        }
+        return false;
+    }
     if (esp_timer_get_time() < s_next_us) {
         return false;
     }

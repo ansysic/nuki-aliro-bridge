@@ -12,6 +12,7 @@ struct Values {
     bool pull_latch;
     int8_t nuki_min_rssi;
     bool auto_update;
+    uint8_t standby_hours; // without power, 0: off
     char vendor[33], product[33];
     char syslog_host[64]; // empty: off
 };

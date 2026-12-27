@@ -22,6 +22,10 @@ void aliro_nfc_set_group(const uint8_t *id);
 // true while the module answers. May be called from any task.
 bool aliro_nfc_ready(void);
 
+// Puts the module to sleep until the next restart. Call from any task except the polling
+// one, waits up to 5 seconds for it. false: the module did not confirm.
+bool aliro_nfc_sleep(void);
+
 // Polls once. true: device selected, aliro_nfc_exchange() is possible.
 // Always call aliro_nfc_finish() afterwards.
 bool aliro_nfc_poll(void);
