@@ -8,6 +8,12 @@ sdkconfig.local
 __pycache__/
 .env*
 .DS_Store
+# Local 3D prints and Loxone enclosure design files
+/hardware/loxone/
+/hardware/**/*.stl
+/hardware/**/*.3mf
+/hardware/**/*.gcode
+/hardware/**/*.bgcode
 # Keys and secrets never belong in this repo
 *.pem
 *.key
